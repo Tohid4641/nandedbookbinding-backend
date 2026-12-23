@@ -73,6 +73,10 @@ exports.admin_contact = (data) => {
                     <td>${data.email}</td>
                 </tr>
                 <tr>
+                    <td>Mobile Number</td>
+                    <td>${data.mobile}</td>
+                </tr>
+                <tr>
                     <td>Message</td>
                     <td>${data.message}</td>
                 </tr>

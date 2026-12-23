@@ -25,12 +25,19 @@ app.get('/api', (req, res)=>{
 });
 
 app.post('/api/contact', async(req, res)=>{
-    const { name, email, message } = req.body;
+    const { name, email, mobile, message } = req.body;
 
-    if(!name || !email || !message){
+    if(!name || !email || !mobile || !message){
         return res.status(400).json({
             success:false,
             message:"Please check your inputs!"
+        });
+    };
+
+    if(!/^\d{10}$/.test(String(mobile).trim())){
+        return res.status(400).json({
+            success:false,
+            message:"Mobile number must be a valid 10-digit number."
         });
     };
 

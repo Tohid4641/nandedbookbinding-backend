@@ -34,16 +34,26 @@ app.post('/api/contact', async(req, res)=>{
         });
     };
 
-    const adminMailTemplate = templates.admin_contact(req.body);
-    const customerMailTemplate = templates.customer_contact(req.body);
-    await nodemailer.sendContactMailToAdmin(process.env.APP_OWNER, adminMailTemplate)
-    await nodemailer.sendContactMailToCustomer(req.body.email, customerMailTemplate)
+    try {
+        const adminMailTemplate = templates.admin_contact(req.body);
+        const customerMailTemplate = templates.customer_contact(req.body);
+        await Promise.all([
+            nodemailer.sendContactMailToAdmin(process.env.APP_OWNER, adminMailTemplate),
+            nodemailer.sendContactMailToCustomer(req.body.email, customerMailTemplate),
+        ]);
 
-    return res.status(200).json({
-        success:true,
-        message:"Thank you for getting in touch!",
-        data:req.body
-    });
+        return res.status(200).json({
+            success:true,
+            message:"Thank you for getting in touch!",
+            data:req.body
+        });
+    } catch (error) {
+        console.error("Error sending contact email:", error);
+        return res.status(500).json({
+            success:false,
+            message:"Failed to send email. Please try again later."
+        });
+    }
 });
 
 app.post('/api/inquiry', async(req, res)=>{
@@ -56,16 +66,26 @@ app.post('/api/inquiry', async(req, res)=>{
         });
     };
 
-    const adminMailTemplate = templates.admin_inquiry(req.body);
-    const customerMailTemplate = templates.customer_inquiry(req.body);
-    await nodemailer.sendInquiryMailToAdmin(process.env.APP_OWNER, adminMailTemplate)
-    await nodemailer.sendInquiryMailToCustomer(req.body.email, customerMailTemplate)
+    try {
+        const adminMailTemplate = templates.admin_inquiry(req.body);
+        const customerMailTemplate = templates.customer_inquiry(req.body);
+        await Promise.all([
+            nodemailer.sendInquiryMailToAdmin(process.env.APP_OWNER, adminMailTemplate),
+            nodemailer.sendInquiryMailToCustomer(req.body.email, customerMailTemplate),
+        ]);
 
-    return res.status(200).json({
-        success:true,
-        message:"Thank you for getting in touch!",
-        data:req.body
-    });
+        return res.status(200).json({
+            success:true,
+            message:"Thank you for getting in touch!",
+            data:req.body
+        });
+    } catch (error) {
+        console.error("Error sending inquiry email:", error);
+        return res.status(500).json({
+            success:false,
+            message:"Failed to send email. Please try again later."
+        });
+    }
 });
 
 app.use(function(req, res) {

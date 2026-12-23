@@ -1,127 +1,42 @@
 const nodemailer = require('nodemailer');
-const config = require('./config/config')
+const config = require('./config/config');
 
-exports.sendContactMailToCustomer = async(toEmail, template) => {
-    try {
-        const transporter = nodemailer.createTransport({
-            host:'smtp.gmail.com',
-            port:587,
-            secure:false,
-            requireTLS:true,
-            auth:{
-                user:config.owner_email,
-                pass:config.owner_password
-            }
-        });
-        const mailOptions = {
-            from:config.owner_email,
-            to:toEmail,
-            subject:"Contact to nandedbookbinding.com",
-            html:template
-        }
-        transporter.sendMail(mailOptions,function(err,info){
-            if(err){
-                console.log('Error while sending mail',err)
-            }else{
-                console.log('Email has been sent:-',info.response)
-            }
-        })
+/**
+ * Send an HTML email via Gmail SMTP and await delivery so serverless
+ * runtimes (e.g. Vercel) do not terminate before the mail is sent.
+ */
+async function sendMail(toEmail, subject, html) {
+    const transporter = nodemailer.createTransport({
+        host: 'smtp.gmail.com',
+        port: 587,
+        secure: false,
+        requireTLS: true,
+        auth: {
+            user: config.owner_email,
+            pass: config.owner_password,
+        },
+    });
 
-    } catch (error) {
-        console.log(error.message)
-    }
+    const mailOptions = {
+        from: config.owner_email,
+        to: toEmail,
+        subject,
+        html,
+    };
+
+    const info = await transporter.sendMail(mailOptions);
+    console.log('Email has been sent:-', info.response);
+    return info;
 }
 
-exports.sendContactMailToAdmin = async(toEmail, template) => {
-    try {
-        console.log("config.owner_email",config.owner_email);
-        const transporter = nodemailer.createTransport({
-            host:'smtp.gmail.com',
-            port:587,
-            secure:false,
-            requireTLS:true,
-            auth:{
-                user:config.owner_email,
-                pass:config.owner_password
-            }
-        });
-        const mailOptions = {
-            from:config.owner_email,
-            to:toEmail,
-            subject:`Website New Contact Us`,
-            html:template
-        }
-        transporter.sendMail(mailOptions,function(err,info){
-            if(err){
-                console.log('Error while sending mail',err)
-            }else{
-                console.log('Email has been sent:-',info.response)
-            }
-        })
+exports.sendContactMailToCustomer = (toEmail, template) =>
+    sendMail(toEmail, 'Contact to nandedbookbinding.com', template);
 
-    } catch (error) {
-        console.log(error.message)
-    }
-}
+exports.sendContactMailToAdmin = (toEmail, template) =>
+    sendMail(toEmail, 'Website New Contact Us', template);
 
-exports.sendInquiryMailToCustomer = async(toEmail, template) => {
-    try {
-        const transporter = nodemailer.createTransport({
-            host:'smtp.gmail.com',
-            port:587,
-            secure:false,
-            requireTLS:true,
-            auth:{
-                user:config.owner_email,
-                pass:config.owner_password
-            }
-        });
-        const mailOptions = {
-            from:config.owner_email,
-            to:toEmail,
-            subject:`Inquiry to nandedbookbinding.com`,
-            html:template
-        }
-        transporter.sendMail(mailOptions,function(err,info){
-            if(err){
-                console.log('Error while sending mail',err)
-            }else{
-                console.log('Email has been sent:-',info.response)
-            }
-        })
+exports.sendInquiryMailToCustomer = (toEmail, template) =>
+    sendMail(toEmail, 'Inquiry to nandedbookbinding.com', template);
 
-    } catch (error) {
-        console.log(error.message)
-    }
-}
-
-exports.sendInquiryMailToAdmin = async(toEmail, template) => {
-    try {
-        const transporter = nodemailer.createTransport({
-            host:'smtp.gmail.com',
-            port:587,
-            secure:false,
-            requireTLS:true,
-            auth:{
-                user:config.owner_email,
-                pass:config.owner_password
-            }
-        });
-        const mailOptions = {
-            from:config.owner_email,
-            to:toEmail,
-            subject:`Website new inquiry`,
-            html:template
-        }
-        transporter.sendMail(mailOptions,function(err,info){
-            if(err){
-                console.log('Error while sending mail',err)
-            }else{
-                console.log('Email has been sent:-',info.response)
-            }
-        })
-
-    } catch (error) {
-        console.log(error.message)
-    }
-}
+exports.sendInquiryMailToAdmin = (toEmail, template) =>
+    sendMail(toEmail, 'Website new inquiry', template);
